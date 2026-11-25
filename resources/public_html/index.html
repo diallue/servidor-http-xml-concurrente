@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XML-Grid Console — Servidor HTTP/1.1 Multinúcleo</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <h1 class="brand-title">XML-Grid Console</h1>
+            <span class="brand-protocol">HTTP/1.1 · Puerto 8080</span>
+        </div>
+        <div class="status-pill" id="estadoServidor">
+            <span class="status-dot"></span>
+            <span>Servidor activo</span>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <!-- Columna principal: Control de auditorías y comparativa -->
+        <section>
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Motor de Auditoría Multinúcleo XML</h2>
+                        <p class="panel-subtitle">
+                            Ejecuta el procesamiento sobre los pedidos XML alojados en el servidor y compara los tiempos de respuesta entre estrategias.
+                        </p>
+                    </div>
+                </div>
+
+                <div id="alertaError" class="alert-error" role="alert"></div>
+
+                <div class="controls-row">
+                    <button type="button" class="btn btn-primary" onclick="ejecutarComparativaCompleta()">
+                        Ejecutar comparativa completa
+                    </button>
+                    <button type="button" class="btn" onclick="lanzarAuditoria('DOM')">
+                        Auditar con DOM (Multinúcleo)
+                    </button>
+                    <button type="button" class="btn" onclick="lanzarAuditoria('SECUENCIAL')">
+                        Auditar Secuencial (1 hilo)
+                    </button>
+                    <button type="button" class="btn" onclick="lanzarAuditoria('JAXB')">
+                        Auditar con JAXB
+                    </button>
+                </div>
+
+                <div class="kpi-strip">
+                    <div class="kpi-cell">
+                        <span class="kpi-label">Último modo</span>
+                        <span class="kpi-value" id="kpiModo">—</span>
+                    </div>
+                    <div class="kpi-cell">
+                        <span class="kpi-label">Núcleos usados</span>
+                        <span class="kpi-value" id="kpiNucleos">—</span>
+                    </div>
+                    <div class="kpi-cell">
+                        <span class="kpi-label">Ficheros XML</span>
+                        <span class="kpi-value" id="kpiFicheros">—</span>
+                    </div>
+                    <div class="kpi-cell">
+                        <span class="kpi-label">Total facturado</span>
+                        <span class="kpi-value" id="kpiImporte">—</span>
+                    </div>
+                </div>
+
+                <div class="chart-block">
+                    <h3 class="panel-title" style="font-size: 0.95rem; margin-bottom: 12px;">
+                        Comparativa de latencia de servidor (ms)
+                    </h3>
+
+                    <div class="chart-row">
+                        <span class="chart-mode">DOM</span>
+                        <div class="chart-track"><div class="chart-fill dom" id="barDom"></div></div>
+                        <span class="chart-time" id="valDom">— ms</span>
+                    </div>
+                    <div class="chart-row">
+                        <span class="chart-mode">SECUENCIAL</span>
+                        <div class="chart-track"><div class="chart-fill secuencial" id="barSec"></div></div>
+                        <span class="chart-time" id="valSec">— ms</span>
+                    </div>
+                    <div class="chart-row">
+                        <span class="chart-mode">JAXB</span>
+                        <div class="chart-track"><div class="chart-fill jaxb" id="barJaxb"></div></div>
+                        <span class="chart-time" id="valJaxb">— ms</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Historial de ejecuciones de esta sesión</h2>
+                    <button type="button" class="btn" style="padding: 6px 12px; font-size: 0.8rem;" onclick="limpiarHistorial()">
+                        Limpiar tabla
+                    </button>
+                </div>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Modo</th>
+                            <th>Núcleos</th>
+                            <th>Servidor (ms)</th>
+                            <th>Red + Total (ms)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoHistorial">
+                        <tr>
+                            <td colspan="5" style="color: var(--ink-secondary);">
+                                Pulsa cualquier botón superior para lanzar la primera auditoría contra el servidor.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </article>
+        </section>
+
+        <!-- Columna derecha: Inspector XML y recursos estáticos -->
+        <aside>
+            <article class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Inspector de respuesta XML</h2>
+                    <span class="resource-meta" id="rutaActual">Sin peticiones</span>
+                </div>
+                <pre class="console-box" id="consolaXml">&lt;!-- Aquí aparecerá el documento XML devuelto por el servidor HTTP/1.1 --&gt;</pre>
+            </article>
+
+            <article class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Recursos del directorio raíz</h2>
+                </div>
+                <ul class="resource-list">
+                    <li>
+                        <a class="resource-link" href="/datos_ejemplo.xml" target="_blank">
+                            Abrir pedido XML estilizado
+                        </a>
+                        <span class="resource-meta">application/xml</span>
+                    </li>
+                    <li>
+                        <a class="resource-link" href="/auditar?modo=DOM" target="_blank">
+                            Endpoint directo /auditar?modo=DOM
+                        </a>
+                        <span class="resource-meta">GET 200</span>
+                    </li>
+                    <li>
+                        <a class="resource-link" href="/estilo.css" target="_blank">
+                            Hoja de estilos compartida
+                        </a>
+                        <span class="resource-meta">text/css</span>
+                    </li>
+                    <li>
+                        <a class="resource-link" href="/recurso_inexistente.xml" target="_blank">
+                            Probar respuesta de error 404
+                        </a>
+                        <span class="resource-meta">GET 404</span>
+                    </li>
+                </ul>
+            </article>
+        </aside>
+    </main>
+
+    <script>
+        const tiemposPorModo = { DOM: null, SECUENCIAL: null, JAXB: null };
+        let historialVacio = true;
+
+        function mostrarError(mensaje) {
+            const box = document.getElementById("alertaError");
+            if (!mensaje) {
+                box.style.display = "none";
+                box.textContent = "";
+                return;
+            }
+            box.textContent = mensaje;
+            box.style.display = "block";
+        }
+
+        function bloquearBotones(estado) {
+            document.querySelectorAll(".controls-row .btn").forEach(btn => btn.disabled = estado);
+        }
+
+        async function lanzarAuditoria(modo) {
+            mostrarError("");
+            bloquearBotones(true);
+
+            const ruta = "/auditar?modo=" + encodeURIComponent(modo);
+            document.getElementById("rutaActual").textContent = "GET " + ruta;
+            const tRedInicio = performance.now();
+
+            try {
+                const respuesta = await fetch(ruta, { cache: "no-store" });
+                const xmlTexto = await respuesta.text();
+                const tRedTotal = Math.round(performance.now() - tRedInicio);
+
+                document.getElementById("consolaXml").textContent = xmlTexto;
+
+                if (!respuesta.ok) {
+                    mostrarError("El servidor respondió con estado HTTP " + respuesta.status + ". Revisa la consola de Eclipse.");
+                    return;
+                }
+
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlTexto, "application/xml");
+                const raiz = xmlDoc.querySelector("informeAuditoria");
+
+                if (!raiz) {
+                    mostrarError("Se recibió respuesta, pero no contiene la etiqueta raíz <informeAuditoria>. Comprueba el XML en el inspector.");
+                    return;
+                }
+
+                const nucleos = raiz.getAttribute("nucleosUsados") || "—";
+                const ficheros = xmlDoc.querySelector("ficherosProcesados")?.textContent?.trim() || "—";
+                const nodoImporte = xmlDoc.querySelector("importeTotalFacturado");
+                const importe = nodoImporte ? nodoImporte.textContent.trim() + " " + (nodoImporte.getAttribute("moneda") || "EUR") : "—";
+                const tiempoServer = parseInt(xmlDoc.querySelector("tiempoEjecucionMs")?.textContent?.trim() || "0", 10);
+
+                // Actualizar tarjetas KPI
+                document.getElementById("kpiModo").textContent = modo;
+                document.getElementById("kpiNucleos").textContent = nucleos;
+                document.getElementById("kpiFicheros").textContent = ficheros;
+                document.getElementById("kpiImporte").textContent = importe;
+
+                // Actualizar gráfica comparativa
+                tiemposPorModo[modo] = tiempoServer;
+                actualizarGrafica();
+
+                // Añadir fila al historial
+                agregarFilaHistorial(modo, nucleos, tiempoServer, tRedTotal);
+
+            } catch (err) {
+                mostrarError("No se pudo conectar con el servidor HTTP en localhost:8080. Comprueba que ServidorMain está en ejecución.");
+                document.getElementById("consolaXml").textContent = "Error de red: " + err.message;
+            } finally {
+                bloquearBotones(false);
+            }
+        }
+
+        async function ejecutarComparativaCompleta() {
+            await lanzarAuditoria("DOM");
+            await lanzarAuditoria("SECUENCIAL");
+            await lanzarAuditoria("JAXB");
+        }
+
+        function actualizarGrafica() {
+            const valores = Object.values(tiemposPorModo).filter(v => v !== null);
+            const maximo = Math.max(...valores, 1);
+
+            const mapa = [
+                { key: "DOM", bar: "barDom", val: "valDom" },
+                { key: "SECUENCIAL", bar: "barSec", val: "valSec" },
+                { key: "JAXB", bar: "barJaxb", val: "valJaxb" }
+            ];
+
+            mapa.forEach(item => {
+                const v = tiemposPorModo[item.key];
+                const barEl = document.getElementById(item.bar);
+                const valEl = document.getElementById(item.val);
+
+                if (v === null) {
+                    barEl.style.width = "0%";
+                    valEl.textContent = "— ms";
+                } else {
+                    const porcentaje = Math.max(8, Math.round((v / maximo) * 100));
+                    barEl.style.width = porcentaje + "%";
+                    valEl.textContent = v + " ms";
+                }
+            });
+        }
+
+        function agregarFilaHistorial(modo, nucleos, tiempoServer, tRedTotal) {
+            const tbody = document.getElementById("cuerpoHistorial");
+            if (historialVacio) {
+                tbody.innerHTML = "";
+                historialVacio = false;
+            }
+            const hora = new Date().toLocaleTimeString("es-ES");
+            const tr = document.createElement("tr");
+            tr.innerHTML =
+                "<td class='mono'>" + hora + "</td>" +
+                "<td class='mono'><strong>" + modo + "</strong></td>" +
+                "<td class='mono'>" + nucleos + "</td>" +
+                "<td class='mono'>" + tiempoServer + " ms</td>" +
+                "<td class='mono'>" + tRedTotal + " ms</td>";
+            tbody.prepend(tr);
+        }
+
+        function limpiarHistorial() {
+            historialVacio = true;
+            document.getElementById("cuerpoHistorial").innerHTML =
+                "<tr><td colspan='5' style='color: var(--ink-secondary);'>Historial limpiado. Lanza una nueva auditoría.</td></tr>";
+        }
+    </script>
+</body>
+</html>

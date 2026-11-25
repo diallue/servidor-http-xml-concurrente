@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="estilo.css"?>
+<pedido>
+    <cabecera>
+        <cliente codigo="CLI-2026-01">Distribuciones Rioja Norte S.L.</cliente>
+        <fechaPedido>25-11-2026</fechaPedido>
+        <fechaRequerida>02-12-2026</fechaRequerida>
+    </cabecera>
+    <lineas>
+        <linea>
+            <codigoArticulo>SRV-RACK-2U</codigoArticulo>
+            <cantidad>2</cantidad>
+            <precio moneda="EUR">1450.00</precio>
+        </linea>
+        <linea>
+            <codigoArticulo>SW-GIGABIT-24P</codigoArticulo>
+            <cantidad>3</cantidad>
+            <precio moneda="EUR">285.50</precio>
+        </linea>
+        <linea>
+            <codigoArticulo>SAI-ONLINE-1500VA</codigoArticulo>
+            <cantidad>1</cantidad>
+            <precio moneda="EUR">410.00</precio>
+        </linea>
+        <linea>
+            <codigoArticulo>CABLE-CAT6A-100M</codigoArticulo>
+            <precio moneda="EUR">89.95</precio>
+        </linea>
+    </lineas>
+</pedido>
