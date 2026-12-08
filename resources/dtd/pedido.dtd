@@ -1,58 +1,14 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+<!ELEMENT pedido (cabecera, lineas)>
 
-    <xs:element name="pedido">
-        <xs:complexType>
-            <xs:sequence>
-                <xs:element name="cabecera" type="cabeceraType"/>
-                <xs:element name="lineas" type="lineasType"/>
-            </xs:sequence>
-        </xs:complexType>
-    </xs:element>
+<!ELEMENT cabecera (cliente, fechaPedido, fechaRequerida?)>
+<!ELEMENT cliente (#PCDATA)>
+<!ATTLIST cliente codigo ID #REQUIRED>
+<!ELEMENT fechaPedido (#PCDATA)>
+<!ELEMENT fechaRequerida (#PCDATA)>
 
-    <xs:complexType name="cabeceraType">
-        <xs:sequence>
-            <xs:element name="cliente" type="clienteType"/>
-            <xs:element name="fechaPedido" type="xs:string"/>
-            <xs:element name="fechaRequerida" type="xs:string" minOccurs="0" maxOccurs="1"/>
-        </xs:sequence>
-    </xs:complexType>
-
-    <xs:complexType name="clienteType">
-        <xs:simpleContent>
-            <xs:extension base="xs:string">
-                <xs:attribute name="codigo" type="xs:ID" use="required"/>
-            </xs:extension>
-        </xs:simpleContent>
-    </xs:complexType>
-
-    <xs:complexType name="lineasType">
-        <xs:sequence>
-            <xs:element name="linea" type="lineaType" minOccurs="1" maxOccurs="unbounded"/>
-        </xs:sequence>
-    </xs:complexType>
-
-    <xs:complexType name="lineaType">
-        <xs:sequence>
-            <xs:element name="codigoArticulo" type="xs:string"/>
-            <xs:element name="cantidad" type="xs:positiveInteger" minOccurs="0" default="1"/>
-            <xs:element name="precio" type="precioType"/>
-        </xs:sequence>
-    </xs:complexType>
-
-    <xs:complexType name="precioType">
-        <xs:simpleContent>
-            <xs:extension base="xs:decimal">
-                <xs:attribute name="moneda" default="EUR">
-                    <xs:simpleType>
-                        <xs:restriction base="xs:NMTOKEN">
-                            <xs:enumeration value="EUR"/>
-                            <xs:enumeration value="USA"/>
-                        </xs:restriction>
-                    </xs:simpleType>
-                </xs:attribute>
-            </xs:extension>
-        </xs:simpleContent>
-    </xs:complexType>
-
-</xs:schema>
+<!ELEMENT lineas (linea+)>
+<!ELEMENT linea (codigoArticulo, cantidad?, precio)>
+<!ELEMENT codigoArticulo (#PCDATA)>
+<!ELEMENT cantidad (#PCDATA)>
+<!ELEMENT precio (#PCDATA)>
+<!ATTLIST precio moneda (EUR|USA) "EUR">
