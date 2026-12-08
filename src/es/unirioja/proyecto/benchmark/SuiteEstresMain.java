@@ -48,7 +48,7 @@ public class SuiteEstresMain {
 		s.close();
 	}
 
-	public static void ejecutarPruebasHttp() {
+	public static List<RegistroResultado> ejecutarPruebasHttp() {
 		System.out.println("\nPrueba de estrés HTTP");
 		int[] oleadas = { 1, 5, 10 };
 		String[] modos = { "DOM", "JAXB", "SECUENCIAL" };
@@ -62,6 +62,7 @@ public class SuiteEstresMain {
 		}
 
 		ExportadorCsv.exportar(new File(DIRECTORIO_RESULTADOS, "estres_http.csv"), resultados);
+		return resultados;
 	}
 
 	private static RegistroResultado ejecutarOleadaHttp(String modo, int numClientes) {
@@ -111,12 +112,12 @@ public class SuiteEstresMain {
 		return new RegistroResultado("HTTP_" + modo, numClientes, exitos, min, max, media);
 	}
 
-	public static void ejecutarComparativaLocal() {
+	public static List<RegistroResultado> ejecutarComparativaLocal() {
 		System.out.println("\nComparativa local: DOM vs JAXB vs Binario");
 		List<File> ficherosXml = listarXml(DIRECTORIO_XML);
 		if (ficherosXml.isEmpty()) {
 			System.out.println("No hay ficheros XML en " + DIRECTORIO_XML.getPath());
-			return;
+			return new ArrayList<RegistroResultado>();
 		}
 		if (ficherosXml.size() <= 1) {
 			System.out.println("Aviso: solo hay " + ficherosXml.size() + " XML en " + DIRECTORIO_XML.getPath()
@@ -143,6 +144,7 @@ public class SuiteEstresMain {
 		resultados.add(medirEstrategiaLocal("BINARIO_MULTINUCLEO", "BINARIO", ficherosBin, nucleos));
 
 		ExportadorCsv.exportar(new File(DIRECTORIO_RESULTADOS, "comparativa_parseo.csv"), resultados);
+		return resultados;
 	}
 
 	private static List<File> listarXml(File directorio) {
